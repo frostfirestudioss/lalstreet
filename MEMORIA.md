@@ -260,6 +260,9 @@
 - `index.html` ya apuntaba a favicon.ico/png/apple-touch-icon; se mantuvo correcto y se subió cache a v89. `manifest.webmanifest` ya usa icono-192/512. `sw.js` precachea los iconos y cache v89.
 - `revisar_web` no disponible en este entorno; `npm test` OK.
 
+## 2026-12-09 — Botón compra plugin bloqueado (v90)
+- En `index.html` sección plugins/CONSIGUE LA TUYA: botón “COMPRAR LA L STUDIO” desactivado (plugin en pruebas) y nota visible; eliminado enlace Stripe activo. Cache/assets v90. `npm test` OK.
+
 
 
 

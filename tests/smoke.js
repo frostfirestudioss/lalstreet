@@ -89,8 +89,8 @@ Promise.resolve()
     U.navegar('inicio');
     const sw = fs.readFileSync('sw.js', 'utf8');
     const index = fs.readFileSync('index.html', 'utf8');
-    afirmar(sw.includes("const CACHE = 'lal-cache-v89'"), 'service worker usa cache v89');
-    afirmar(index.includes('css/estilos.css?v=87') && index.includes('js/app.js?v=87'), 'index referencia assets v89');
+    afirmar(sw.includes("const CACHE = 'lal-cache-v90'"), 'service worker usa cache v90');
+    afirmar(index.includes('css/estilos.css?v=87') && index.includes('js/app.js?v=87'), 'index referencia assets v90');
     console.log('SMOKE OK');
   })
   .catch(function (error) {
