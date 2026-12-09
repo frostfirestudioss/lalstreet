@@ -255,6 +255,11 @@
 - Checks: `node --check js/lal-firebase.js js/lal-data.js js/app.js js/lal-pages.js js/lal-ui.js` y `npm test` OK.
 - Pendiente fuera del código (Firebase Console): activar proveedor Email/Password; autorizar dominio `lalstreet.es` (y dominios de prueba necesarios) en Authentication > Settings > Authorized domains; configurar plantilla/remitente SMTP para `noreply@lalstreet.es` en Authentication > Templates/SMTP. Sin eso el envío/remitente real puede fallar o usar remitente por defecto.
 
+## 2026-12-09 — Nuevo favicon/iconos desde adjuntos/189098.png (v89)
+- Imagen origen: `adjuntos/189098.png` (1512x1512 PNG RGBA). Generados con ImageMagick: `imagenes/favicon.ico` (16/32/48/64), `imagenes/favicon.png` (64x64), `imagenes/icono-192.png`, `imagenes/icono-512.png`, `imagenes/apple-touch-icon.png` (180x180).
+- `index.html` ya apuntaba a favicon.ico/png/apple-touch-icon; se mantuvo correcto y se subió cache a v89. `manifest.webmanifest` ya usa icono-192/512. `sw.js` precachea los iconos y cache v89.
+- `revisar_web` no disponible en este entorno; `npm test` OK.
+
 
 
 

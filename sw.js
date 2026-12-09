@@ -1,4 +1,4 @@
-const CACHE = 'lal-cache-v88';
+const CACHE = 'lal-cache-v89';
 const ARCHIVOS = [
   './',
   './index.html',
