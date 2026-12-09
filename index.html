@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="LaL. Moda urbana premium: colecciones, drops y una experiencia de lujo cromado.">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#050506">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="LaL">
+<meta property="og:title" content="LaL — More than clothes. A lifestyle.">
+<meta property="og:description" content="Moda urbana premium, drops limitados y experiencia cromada.">
+<meta property="og:image" content="imagenes/logo.png">
+<meta name="twitter:card" content="summary_large_image">
+<title>LaL — More than clothes. A lifestyle.</title>
+<link rel="icon" href="imagenes/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="64x64" href="imagenes/favicon.png">
+<link rel="apple-touch-icon" href="imagenes/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+  <link rel="stylesheet" href="css/estilos.css?v=79">
+</head>
+<body>
+  <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
+    <defs>
+      <linearGradient id="lalChrome" x1="0%" y1="0%" x2="100%" y2="100%">
+        <stop offset="0%" stop-color="#7a7f88"/>
+        <stop offset="16%" stop-color="#f7f9fc"/>
+        <stop offset="32%" stop-color="#aeb7c2"/>
+        <stop offset="48%" stop-color="#ffffff"/>
+        <stop offset="62%" stop-color="#9aa2ad"/>
+        <stop offset="78%" stop-color="#e1e6ee"/>
+        <stop offset="100%" stop-color="#5f656e"/>
+      </linearGradient>
+      <linearGradient id="lalChromeDark" x1="0%" y1="100%" x2="100%" y2="0%">
+        <stop offset="0%" stop-color="#2e333a"/>
+        <stop offset="40%" stop-color="#b9c1cb"/>
+        <stop offset="100%" stop-color="#6b727c"/>
+      </linearGradient>
+      <linearGradient id="lalChromeDeep" x1="0%" y1="0%" x2="0%" y2="100%">
+        <stop offset="0%" stop-color="#eef2f7"/>
+        <stop offset="45%" stop-color="#9aa3ae"/>
+        <stop offset="100%" stop-color="#444a52"/>
+      </linearGradient>
+      <radialGradient id="lalChromeGlow" cx="30%" cy="25%" r="75%">
+        <stop offset="0%" stop-color="#ffffff" stop-opacity=".95"/>
+        <stop offset="45%" stop-color="#d8dde5" stop-opacity=".55"/>
+        <stop offset="100%" stop-color="#8a919b" stop-opacity="0"/>
+      </radialGradient>
+      <filter id="lalIcon3d" x="-30%" y="-30%" width="170%" height="190%" color-interpolation-filters="sRGB">
+        <feDropShadow dx="0" dy="1.2" stdDeviation="0.9" flood-color="#000" flood-opacity=".85"/>
+        <feDropShadow dx="0" dy="0" stdDeviation="1.4" flood-color="#ff1f3d" flood-opacity=".55"/>
+        <feDropShadow dx="0" dy="0" stdDeviation="3.2" flood-color="#ff1f3d" flood-opacity=".22"/>
+      </filter>
+    </defs>
+  </svg>
+<div class="grano" aria-hidden="true"></div>
+
+<header class="topbar">
+  <button class="icono" id="menuBtn" type="button" aria-label="Abrir menú" aria-expanded="false" aria-controls="menuDrawer">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+  </button>
+
+  <a class="marca" href="#inicio" data-nav="inicio" aria-label="LaL, ir al inicio">
+    <img src="imagenes/logo.png" alt="Logo oficial de LaL" width="720" height="542">
+  </a>
+
+  <div class="acciones">
+    <button class="intl-chip" id="idiomaBtn" type="button" aria-label="Cambiar idioma">ES</button>
+    <button class="intl-chip" id="monedaBtn" type="button" aria-label="Cambiar moneda">EUR</button>
+    <button class="icono" id="searchBtn" type="button" aria-label="Buscar productos" aria-expanded="false" aria-controls="searchBar">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+    </button>
+    <button class="monedas-chip" id="coinsBtn" type="button" data-coins-open aria-label="Ver saldo de LaL Coins">
+      <span class="moneda" aria-hidden="true"><img src="imagenes/coin-lal.png" alt=""></span><span id="headerCoins">0</span>
+    </button>
+    <button class="icono carrito-btn" id="cartBtn" type="button" aria-label="Abrir carrito" aria-controls="cartDrawer">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg>
+      <span class="badge" id="cartCount">0</span>
+    </button>
+  </div>
+</header>
+
+<form class="searchbar" id="searchBar" hidden role="search">
+  <label class="sr-only" for="buscarInput">Buscar productos</label>
+  <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="6"/><path d="m16 16 4 4"/></svg>
+  <input id="buscarInput" type="search" placeholder="Busca chaquetas, plata, edición limitada…" autocomplete="off">
+  <button type="button" id="searchClose" aria-label="Cerrar búsqueda">×</button>
+</form>
+
+<div class="ticker" aria-hidden="true">
+  <div class="ticker-pista">
+    <span>ENVÍO GRATIS DESDE 50 €</span><i>◆</i><span>NUEVO DROP · ORIGIN 01</span><i>◆</i><span>LAL COINS EN CADA COMPRA</span><i>◆</i><span>VIP ACCESO ANTICIPADO</span><i>◆</i>
+    <span>ENVÍO GRATIS DESDE 50 €</span><i>◆</i><span>NUEVO DROP · ORIGIN 01</span><i>◆</i><span>LAL COINS EN CADA COMPRA</span><i>◆</i><span>VIP ACCESO ANTICIPADO</span><i>◆</i>
+  </div>
+</div>
+
+<main id="app">
+  <section class="vista" id="view-inicio" data-panel="inicio">
+    <div class="portada" id="portada">
+      <div class="portada-visuales" aria-hidden="true">
+        <img class="portada-imagen portada-imagen-foto" src="imagenes/fondo-inicio.jpg" alt="" width="1200" height="1800" fetchpriority="high" decoding="async" data-parallax="0.18">
+        <div class="portada-resplandor"></div>
+        <div class="portada-vineta"></div>
+      </div>
+      <div class="portada-esquinas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+      <div class="portada-contenido">
+        <div class="portada-acciones">
+          <button class="boton principal" type="button" data-nav="tienda">SHOP NOW</button>
+          <button class="boton secundario" type="button" data-nav="drops">VER DROPS</button>
+        </div>
+        <div class="portada-sellos"><span>ENVÍO GRATIS · 50 €</span><span>DROPS 24/7</span><span>LAL COINS</span></div>
+      </div>
+      <div class="portada-modulo">
+        <div class="portada-drop" id="portadaDrop"></div>
+        <div class="portada-destacados" id="portadaDestacados"></div>
+      </div>
+    </div>
+
+    <section class="seccion" aria-labelledby="titulo-categorias">
+      <div class="cabecera-seccion"><div><p class="eyebrow">EXPLORA</p><h2 id="titulo-categorias">CATEGORÍAS</h2></div><button class="enlace" type="button" data-nav="tienda">VER TODO →</button></div>
+      <div class="chips-categorias" id="homeCategories"></div>
+    </section>
+
+    <section class="manifiesto" aria-label="Manifiesto LaL">
+      <div class="manifiesto-media" aria-hidden="true">
+        <img src="adjuntos/188783.png" alt="" loading="lazy" decoding="async" data-parallax="0.12">
+        <div class="manifiesto-velo"></div>
+      </div>
+      <div class="manifiesto-contenido">
+        <p class="eyebrow">MANIFIESTO LA-L</p>
+        <h2 class="manifiesto-titulo"><span>EL DISEÑO HABLA</span><span class="cromo">POR SÍ SOLO.</span><span class="manifiesto-linea-final">UNA MARCA. UNA IDENTIDAD.</span></h2>
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-novedades">
+      <div class="cabecera-seccion"><div><p class="eyebrow">RECIÉN LLEGADO</p><h2 id="titulo-novedades">NOVEDADES</h2></div><button class="enlace" type="button" data-filtro-home="new">VER MÁS →</button></div>
+      <div class="rejilla-productos" id="homeNew"></div>
+    </section>
+
+    <section class="banner-vip" data-parallax-scope>
+      <div class="banner-vip-luz" aria-hidden="true"></div>
+      <p class="eyebrow">LAL INNER CIRCLE</p>
+      <h2>ACCESO ANTES QUE EL MUNDO.</h2>
+      <p>Miembros VIP: drops privados, coins multiplicados, envíos prioritarios y prendas que nunca llegan a la tienda pública.</p>
+      <button class="boton principal" type="button" data-nav="perfil" data-perfil-tab="vip">DESCUBRIR VIP</button>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-best">
+      <div class="cabecera-seccion"><div><p class="eyebrow">ELEGIDOS POR LA CALLE</p><h2 id="titulo-best">MÁS VENDIDOS</h2></div><button class="enlace" type="button" data-filtro-home="bestsellers">VER MÁS →</button></div>
+      <div class="rejilla-productos" id="homeBest"></div>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-last">
+      <div class="cabecera-seccion"><div><p class="eyebrow">NO VOLVERÁN</p><h2 id="titulo-last">ÚLTIMAS UNIDADES</h2></div><button class="enlace" type="button" data-filtro-home="last">VER MÁS →</button></div>
+      <div class="rejilla-productos" id="homeLast"></div>
+    </section>
+
+    <section class="seccion seccion-editorial" aria-labelledby="titulo-lookbook">
+      <div class="cabecera-seccion"><div><p class="eyebrow">EDITORIAL / LOOKBOOK</p><h2 id="titulo-lookbook">LOOKS COMPLETOS</h2></div></div>
+      <div class="editorial-cabecera">
+        <p class="editorial-frase">La calle es el escenario.<br><span>La prenda es la actitud.</span></p>
+        <p class="editorial-copy">Combinaciones completas con la estética cromada y oscura de LA-L.</p>
+      </div>
+      <div class="rejilla-looks" id="homeLooks"></div>
+    </section>
+
+    <section class="seccion comunidad" aria-labelledby="titulo-comunidad">
+      <div class="cabecera-seccion"><div><p class="eyebrow">COMUNIDAD / IDENTIDAD</p><h2 id="titulo-comunidad">HECHO PARA DESTACAR</h2></div></div>
+      <div class="comunidad-grid">
+        <article class="comunidad-card">
+          <span class="comunidad-num">01</span>
+          <h3>DISEÑO CON CARÁCTER</h3>
+          <p>Siluetas urbanas, acabados cromados y detalles que no pasan desapercibidos.</p>
+        </article>
+        <article class="comunidad-card">
+          <span class="comunidad-num">02</span>
+          <h3>DROPS LIMITADOS</h3>
+          <p>Lanzamientos con cuenta atrás real, acceso VIP y piezas que no vuelven.</p>
+        </article>
+        <article class="comunidad-card">
+          <span class="comunidad-num">03</span>
+          <h3>COMUNIDAD LA-L</h3>
+          <p>Una marca construida desde la calle, la música y la identidad propia.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="seccion" aria-labelledby="titulo-drops-home">
+      <div class="cabecera-seccion"><div><p class="eyebrow">PRÓXIMAMENTE</p><h2 id="titulo-drops-home">LOS PRÓXIMOS DROP</h2></div><button class="enlace" type="button" data-nav="drops">TODOS LOS DROPS →</button></div>
+      <div class="rejilla-drops" id="homeDrops"></div>
+    </section>
+
+    <section class="newsletter" aria-labelledby="titulo-news" data-parallax-scope>
+      <div><p class="eyebrow">LA LISTA PRIVADA</p><h2 id="titulo-news">ENTÉRATE PRIMERO.</h2><p>Drops, restocks y acceso VIP antes que nadie. Sin ruido.</p></div>
+      <form class="formulario-inline" id="newsletterForm">
+        <label class="sr-only" for="newsEmail">Tu correo electrónico</label>
+        <input id="newsEmail" type="email" placeholder="tu@email.com" required>
+        <button class="boton principal" type="submit">UNIRME</button>
+      </form>
+    </section>
+  </section>
+
+  <section class="vista" id="view-tienda" data-panel="tienda" hidden>
+    <div class="cabecera-vista">
+      <p class="eyebrow">CATÁLOGO / <span id="catalogCategoria">TODO</span></p>
+      <h1>LA TIENDA</h1>
+      <p id="catalogCount">Cargando prendas…</p>
+    </div>
+    <div class="filtros" aria-label="Filtros de productos">
+      <label>Categoría<select id="filtroCategoria"></select></label>
+      <label>Talla<select id="filtroTalla"></select></label>
+      <label>Color<select id="filtroColor"></select></label>
+      <label>Precio máx.<select id="filtroPrecio"></select></label>
+      <label>Orden<select id="filtroOrden"><option value="destacados">Destacados</option><option value="nuevos">Novedades</option><option value="precio-asc">Precio: menor a mayor</option><option value="precio-desc">Precio: mayor a menor</option><option value="vendidos">Más vendidos</option></select></label>
+      <label class="check"><input type="checkbox" id="filtroVip"> Solo VIP</label>
+      <label class="check"><input type="checkbox" id="filtroStock"> Con stock</label>
+      <button class="boton fantasma" id="limpiarFiltros" type="button">LIMPIAR</button>
+    </div>
+    <div class="chips-categorias compacto" id="tiendaCategorias"></div>
+    <div class="rejilla-productos" id="productGrid"></div>
+    <div class="paginacion" id="catalogoPaginacion" hidden></div>
+    <div class="vacio" id="catalogoVacio" hidden><h3>Sin resultados</h3><p>Prueba con otros filtros o escribe otro nombre.</p></div>
+  </section>
+
+  <section class="vista" id="view-producto" data-panel="producto" hidden>
+    <div id="productDetail"></div>
+  </section>
+
+  <section class="vista" id="view-drops" data-panel="drops" hidden>
+    <div class="cabecera-vista"><p class="eyebrow">RELEASES / LIMITED</p><h1>DROPS</h1><p>Cuenta atrás, acceso anticipado y ediciones que desaparecen.</p></div>
+    <div id="dropList"></div>
+  </section>
+
+  <section class="vista" id="view-favoritos" data-panel="favoritos" hidden>
+    <div class="cabecera-vista"><p class="eyebrow">TU SELECCIÓN</p><h1>FAVORITOS</h1><p>Las prendas que has guardado para después.</p></div>
+    <div class="rejilla-productos" id="favoritesGrid"></div>
+    <div class="vacio" id="favoritesVacio" hidden><h3>Aún no hay favoritos</h3><p>Pulsa el corazón en cualquier producto para guardarlo.</p></div>
+  </section>
+
+  <section class="vista" id="view-perfil" data-panel="perfil" hidden>
+    <div class="cabecera-vista"><p class="eyebrow">CUENTA LAL</p><h1>TU ESPACIO</h1></div>
+    <div id="profileContent"></div>
+  </section>
+
+  <section class="vista" id="view-pedido" data-panel="pedido" hidden>
+    <div id="orderDetail"></div>
+  </section>
+
+  <section class="vista" id="view-plugins" data-panel="plugins" hidden>
+    <div class="cabecera-vista">
+      <p class="eyebrow">PLUGINS LA L</p>
+      <h1>PLUGINS LA L</h1>
+      <p>El plugin de procesamiento vocal de LA L para transformar tu voz en una experiencia más limpia, intensa y personal.</p>
+    </div>
+    <section class="seccion">
+      <div class="panel">
+        <p class="eyebrow">LA L STUDIO / VOCAL PROCESSOR</p>
+        <h3>LA L STUDIO – VOCAL PROCESSOR</h3>
+        <h4>TU VOZ MERECE SONAR A OTRO NIVEL.</h4>
+        <p>¿Grabas tus propias canciones? ¿Quieres conseguir voces más limpias, potentes, definidas y con personalidad sin tener que utilizar un montón de plugins diferentes?</p>
+        <p>Conoce LA L STUDIO, tu nuevo aliado para el procesamiento vocal.</p>
+        <p>Un plugin diseñado para ayudar a transformar tus grabaciones, controlar los problemas de sonido, mejorar la claridad de tu voz y experimentar con diferentes estilos musicales desde una única interfaz.</p>
+        <p>Desde una voz natural y limpia hasta un sonido urbano, potente, brillante y lleno de efectos.</p>
+        <p><strong>Todo lo que necesitas para trabajar tu voz, en un solo lugar.</strong></p>
+
+        <h3>¿QUÉ PUEDES HACER CON LA L STUDIO?</h3>
+        <h4>01. LIMPIAR TUS GRABACIONES</h4>
+        <p>¿Grabas en casa y aparecen ruidos de fondo?</p>
+        <p>Utiliza herramientas de limpieza vocal para reducir sonidos no deseados y preparar tus voces para mezclarlas.</p>
+        <p>Conseguir una señal más limpia para trabajar con mayor comodidad.</p>
+        <h4>02. MEJORAR EL SONIDO DE TU VOZ</h4>
+        <p>Corrige frecuencias molestas, controla los graves, equilibra los medios y aporta brillo a tu voz.</p>
+        <p>Conseguir una voz más clara, definida y equilibrada dentro de tu canción.</p>
+        <h4>03. CONTROLAR EL VOLUMEN</h4>
+        <p>Evita que unas palabras se escuchen demasiado fuertes y otras demasiado bajas.</p>
+        <p>La compresión ayuda a controlar la dinámica y conseguir una interpretación vocal más consistente y presente.</p>
+        <h4>04. CONTROLAR LAS ESSES</h4>
+        <p>¿Las letras S suenan demasiado fuertes o molestas en tus grabaciones?</p>
+        <p>Reduce las sibilancias sin tener que apagar innecesariamente el brillo natural de tu voz.</p>
+        <p>Utiliza el análisis de frecuencias, la escucha de detección y los controles automáticos o manuales para encontrar el equilibrio adecuado.</p>
+        <h4>05. DARLE CUERPO A LA VOZ</h4>
+        <p>Añade calidez y carácter mediante saturación armónica.</p>
+        <p>Conseguir una voz con más cuerpo y personalidad, adaptando la intensidad a tu estilo.</p>
+        <h4>06. CONSEGUIR MÁS BRILLO Y CLARIDAD</h4>
+        <p>Trabaja la presencia y las frecuencias altas para conseguir voces más abiertas, claras y definidas.</p>
+        <p>Ideal para destacar tu interpretación dentro de la producción.</p>
+        <h4>07. AÑADIR PROFUNDIDAD Y AMBIENTE</h4>
+        <p>¿Quieres que tu voz tenga más espacio?</p>
+        <p>Experimenta con reverb y delay para crear ambientes, ecos y profundidad.</p>
+        <p>Desde efectos sutiles hasta espacios más creativos.</p>
+
+        <h2>VOCAL MAGIC</h2>
+        <p>TU VOZ, TU INTENSIDAD.</p>
+        <p>El centro de control de LA L STUDIO.</p>
+        <p>VOCAL MAGIC permite ajustar la intensidad general del procesamiento para adaptar el sonido a tus preferencias.</p>
+        <p>Elige cuánto quieres procesar tu voz y encuentra el equilibrio que mejor encaje con tu canción.</p>
+
+        <h2>SMART VOCAL PRESETS</h2>
+        <p>NO EMPIECES DESDE CERO.</p>
+        <p>LA L STUDIO incorpora presets de fábrica organizados por estilos musicales para que puedas encontrar rápidamente un punto de partida.</p>
+        <h3>REGGAETÓN</h3>
+        <p>Reggaeton Lead, Urban Clean, Reggaeton Female, Reggaeton Male y Perreo Vocal.</p>
+        <h3>TRAP &amp; RAP</h3>
+        <p>Trap Lead, Dark Trap, Rap Clean y Rap Aggressive.</p>
+        <h3>POP</h3>
+        <p>Pop Female, Pop Male, Pop Bright, Pop Radio y Soft Pop.</p>
+        <h3>AFROBEAT &amp; DEMBOW</h3>
+        <p>Afrobeat Lead, Afro Vocal, Dembow Energy y Caribbean Vocal.</p>
+        <h3>VOCES ESPECIALES</h3>
+        <p>Angel Voice, Warm Voice, Bright Voice, Deep Voice y Powerful Vocal.</p>
+        <h3>COROS Y DOBLES</h3>
+        <p>Backing Vocals, Wide Doubles, Vocal Harmonies y Choir Effect.</p>
+        <p>También podrás guardar tus configuraciones favoritas.</p>
+
+        <h2>TRES MODES PARA DIFERENTES RESULTADOS</h2>
+        <h3>CLEAN</h3>
+        <p>Para trabajar una voz más limpia, natural y equilibrada.</p>
+        <h3>MIX</h3>
+        <p>Para conseguir una voz más definida, controlada y preparada para integrarse en su producción.</p>
+        <h3>VIBE</h3>
+        <p>Para experimentar con texturas, amplitud y efectos creativos.</p>
+
+        <h2>¿POR QUÉ ELEGIR LA L STUDIO?</h2>
+        <p>Porque queremos que dediques más tiempo a crear música y menos tiempo a pelearte con configuraciones complicadas.</p>
+        <p>Con LA L STUDIO puedes:</p>
+        <ul>
+          <li>Trabajar diferentes aspectos de tu voz desde un único plugin.</li>
+          <li>Reducir ruidos y problemas de grabación.</li>
+          <li>Corregir frecuencias molestas.</li>
+          <li>Controlar la dinámica vocal.</li>
+          <li>Reducir las sibilancias.</li>
+          <li>Añadir cuerpo, brillo y presencia.</li>
+          <li>Crear ambientes con reverb y delay.</li>
+          <li>Agrandar tus voces y coros.</li>
+          <li>Empezar con presets preparados.</li>
+          <li>Personalizar tu sonido y guardar tus propios ajustes.</li>
+        </ul>
+        <p>No importa si estás empezando a producir o si ya tienes experiencia mezclando.</p>
+        <p>LA L STUDIO está pensado para acompañarte en tu proceso creativo.</p>
+
+        <h2>¿PARA QUIÉN ES?</h2>
+        <ul>
+          <li>Cantantes independientes.</li>
+          <li>Artistas urbanos.</li>
+          <li>Productores musicales.</li>
+          <li>Estudios de grabación.</li>
+          <li>Creadores de reggaetón, trap, rap, pop, afrobeat y dembow.</li>
+          <li>Artistas que graban desde casa.</li>
+          <li>Productores que quieren agilizar su trabajo vocal.</li>
+        </ul>
+
+        <h2>COMPATIBILIDAD</h2>
+        <ul>
+          <li>Windows.</li>
+          <li>macOS.</li>
+          <li>FL Studio.</li>
+          <li>VST3.</li>
+          <li>AU para macOS.</li>
+        </ul>
+        <p>Instalación mediante asistente para cada sistema operativo.</p>
+
+        <h2>CONSIGUE LA TUYA</h2>
+        <h3>LA L STUDIO – VOCAL PROCESSOR</h3>
+        <p><strong>39,99 €</strong></p>
+        <p>PAGO ÚNICO. SIN SUSCRIPCIÓN MENSUAL.</p>
+        <p>Incluye el plugin y su biblioteca de presets de fábrica.</p>
+        <p><strong>Empieza a trabajar tu voz de una forma diferente.</strong></p>
+        <div class="detalle-acciones">
+          <a class="boton principal" href="https://buy.stripe.com/5kQ00iairerZ0fh9ON63K0o" target="_blank" rel="noopener">COMPRAR LA L STUDIO</a>
+        </div>
+        <p>LA L<br><small>Tu música. Tu voz. Tu identidad.</small></p>
+      </div>
+    </section>
+  </section>
+
+  <section class="vista" id="view-admin" data-panel="admin" hidden>
+    <div id="adminContent"></div>
+  </section>
+
+  <section class="vista" id="view-staff" data-panel="staff" hidden>
+    <div id="staffContent"></div>
+  </section>
+
+  <section class="vista" id="view-legal" data-panel="legal" hidden>
+    <div id="legalContent"></div>
+  </section>
+</main>
+
+<footer class="pie">
+  <div class="pie-grid">
+    <div class="pie-brand">
+      <div class="pie-marca"><img src="imagenes/logo.png" alt="Logo oficial de LaL" width="720" height="542"></div>
+      <p class="pie-lema">MORE THAN CLOTHES.<br><span>A LIFESTYLE.</span></p>
+      <p class="pie-copy">Streetwear premium, drops limitados y una identidad que no se copia.</p>
+    </div>
+    <div class="pie-col">
+      <p class="pie-titulo">NAVEGAR</p>
+      <div class="pie-enlaces"><button type="button" data-nav="tienda">TIENDA</button><button type="button" data-nav="drops">DROPS</button><button type="button" data-nav="favoritos">FAVORITOS</button><button type="button" data-nav="perfil">CUENTA</button></div>
+    </div>
+    <div class="pie-col">
+      <p class="pie-titulo">MARCA</p>
+      <div class="pie-enlaces"><button type="button" data-nav="plugins">PLUGINS</button><button type="button" data-nav="staff">PERSONAL</button><button type="button" data-nav="legal">LEGAL</button><button type="button" data-nav="admin">ADMIN</button></div>
+    </div>
+    <div class="pie-col">
+      <p class="pie-titulo">CONTACTO</p>
+      <p class="pie-contacto"><a href="mailto:laloficial01@gmail.com">laloficial01@gmail.com</a></p>
+      <p class="pie-copy pie-copy-small">Atención y colaboraciones por email.</p>
+    </div>
+  </div>
+  <div class="pie-bottom">
+    <p class="pie-legal">© <span data-anio></span> LaL. Moda urbana premium.</p>
+    <p class="pie-legal pie-legal-sec">CHROME / NOIR / STREETWEAR</p>
+  </div>
+</footer>
+
+<nav class="bottom-nav" aria-label="Navegación principal">
+  <button type="button" data-nav="inicio" class="activo"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 11 9-7 9 7v9h-6v-6H9v6H3z"/></svg><span>INICIO</span></button>
+  <button type="button" data-nav="tienda"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 8h16l-1 12H5L4 8Z"/><path d="M9 9V6a3 3 0 0 1 6 0v3"/></svg><span>TIENDA</span></button>
+  <button type="button" data-nav="drops"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v3M5 8l2 2M19 8l-2 2M4 16h16M7 16l-2 5h14l-2-5"/><circle cx="12" cy="13" r="3"/></svg><span>DROPS</span></button>
+  <button type="button" data-nav="favoritos"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.5-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.5-7 10-7 10Z"/></svg><span>FAVORITOS</span></button>
+  <button type="button" data-nav="perfil"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></svg><span>PERFIL</span></button>
+</nav>
+
+<div class="overlay" id="menuOverlay" hidden></div>
+<aside class="drawer drawer-izquierda" id="menuDrawer" hidden aria-label="Menú principal">
+  <div class="drawer-cabecera"><img src="imagenes/logo.png" alt="Logo de LaL" width="720" height="542"><button class="cerrar" type="button" data-close="menu" aria-label="Cerrar menú">×</button></div>
+  <div class="drawer-menu">
+    <button type="button" data-nav="inicio">INICIO</button>
+    <button type="button" data-nav="tienda">TIENDA</button>
+    <button type="button" data-nav="drops">DROPS</button>
+    <button type="button" data-nav="favoritos">FAVORITOS</button>
+    <button type="button" data-nav="perfil">MI CUENTA</button>
+    <button type="button" data-nav="plugins">PLUGINS</button>
+    <button type="button" data-nav="staff">PERSONAL / FICHAJE</button>
+    <button type="button" data-nav="admin">ADMINISTRACIÓN</button>
+    <button type="button" data-nav="legal">AVISO LEGAL Y CONTACTO</button>
+    <a href="mailto:laloficial01@gmail.com">laloficial01@gmail.com</a>
+  </div>
+  <p class="drawer-pie">LaL · Inner circle</p>
+</aside>
+
+<div class="overlay" id="cartOverlay" hidden></div>
+<aside class="drawer drawer-derecha" id="cartDrawer" hidden aria-label="Carrito de compra">
+  <div class="drawer-cabecera"><h2>TU CESTA</h2><button class="cerrar" type="button" data-close="cart" aria-label="Cerrar carrito">×</button></div>
+  <div id="cartContent" class="drawer-contenido"></div>
+</aside>
+
+<div id="modalRoot" hidden></div>
+<div id="toastRoot" aria-live="polite"></div>
+<noscript><p class="aviso-js">LaL necesita JavaScript para mostrar el catálogo y gestionar el carrito.</p></noscript>
+<script src="js/lal-intl.js?v=79" defer></script>
+  <script src="js/lal-qr.js?v=79" defer></script>
+  <script src="js/lal-data.js?v=79" defer></script>
+  <script src="js/lal-ui.js?v=79" defer></script>
+  <script src="js/lal-pages.js?v=79" defer></script>
+  <script src="js/app.js?v=79" defer></script>
+</body>
+</html>

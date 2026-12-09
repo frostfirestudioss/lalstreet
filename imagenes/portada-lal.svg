@@ -1,0 +1,54 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 1000" width="1600" height="1000" role="img" aria-label="Composición de moda urbana cromada LaL con halo rojo">
+<defs>
+<linearGradient id="fondo" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#07070a"/><stop offset=".42" stop-color="#15161d"/><stop offset=".72" stop-color="#0b0c10"/><stop offset="1" stop-color="#030304"/></linearGradient>
+<radialGradient id="halo"><stop offset="0" stop-color="#ffffff" stop-opacity=".7"/><stop offset=".22" stop-color="#ff2b44" stop-opacity=".52"/><stop offset=".62" stop-color="#ff172f" stop-opacity=".18"/><stop offset="1" stop-color="#ff172f" stop-opacity="0"/></radialGradient>
+<radialGradient id="suelo"><stop offset="0" stop-color="#dfe6ed" stop-opacity=".3"/><stop offset=".45" stop-color="#ff2139" stop-opacity=".14"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+<linearGradient id="cromo" x1="0" y1="0" x2="1" y2=".25"><stop offset="0" stop-color="#f8fbff"/><stop offset=".12" stop-color="#68727e"/><stop offset=".28" stop-color="#e9eef4"/><stop offset=".46" stop-color="#232830"/><stop offset=".62" stop-color="#cfd8e1"/><stop offset=".8" stop-color="#59626d"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+<linearGradient id="cromoOsc" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#d9e1e9"/><stop offset=".22" stop-color="#1b1e24"/><stop offset=".5" stop-color="#9aa5b1"/><stop offset=".76" stop-color="#050608"/><stop offset="1" stop-color="#aeb8c3"/></linearGradient>
+<linearGradient id="rojo" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#ff172f" stop-opacity="0"/><stop offset=".5" stop-color="#ff3349" stop-opacity=".95"/><stop offset="1" stop-color="#ff172f" stop-opacity="0"/></linearGradient>
+<pattern id="rejilla" width="100" height="100" patternUnits="userSpaceOnUse"><path d="M100 0H0V100" fill="none" stroke="#ffffff" stroke-opacity=".055" stroke-width="1"/></pattern>
+<filter id="suave" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="18"/></filter>
+<filter id="grano"><feTurbulence type="fractalNoise" baseFrequency=".82" numOctaves="3" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".085"/></feComponentTransfer></filter>
+</defs>
+<rect width="1600" height="1000" fill="url(#fondo)"/>
+<rect width="1600" height="1000" fill="url(#rejilla)" opacity=".7"/>
+<ellipse cx="820" cy="410" rx="650" ry="470" fill="url(#halo)" opacity=".82"/>
+<ellipse cx="800" cy="885" rx="720" ry="170" fill="url(#suelo)"/>
+<g opacity=".34" filter="url(#suave)"><rect x="180" y="0" width="10" height="930" fill="#fff"/><rect x="1410" y="0" width="6" height="930" fill="#fff"/><rect x="640" y="0" width="3" height="930" fill="#ff3349"/><rect x="960" y="0" width="3" height="930" fill="#ff3349"/></g>
+<text x="800" y="475" text-anchor="middle" font-family="Arial, Helvetica, sans-serif" font-size="430" font-weight="900" letter-spacing="-28" fill="none" stroke="#ffffff" stroke-opacity=".075" stroke-width="3">LAL</text>
+<path d="M-40 1000C240 870 430 1010 690 890S1120 700 1400 850s230 90 280 45v105H-40Z" fill="#06070a" opacity=".9"/>
+<path d="M-60 1000C230 866 430 1008 690 886S1120 696 1400 846s230 92 280 47" fill="none" stroke="url(#rojo)" stroke-width="12" opacity=".75" filter="url(#suave)"/>
+<path d="M-60 1000C230 866 430 1008 690 886S1120 696 1400 846s230 92 280 47" fill="none" stroke="url(#cromo)" stroke-width="3" opacity=".55"/>
+
+<g opacity=".82">
+<path d="M250 960 258 606c0-92 38-146 108-163l30-7 24-62h78l24 62 30 7c70 17 108 71 108 163l10 354Z" fill="url(#cromoOsc)"/>
+<path d="M344 432c-16-78-4-156 32-198 22-27 49-41 76-41s54 14 76 41c36 42 48 120 32 198Z" fill="url(#cromo)"/>
+<path d="M362 402c38 42 116 42 154 0l18 558H344Z" fill="#08090c" opacity=".88"/>
+<path d="M332 520c52 38 148 38 200 0l20 126c-76 46-164 46-240 0Z" fill="url(#cromo)" opacity=".92"/>
+<path d="M350 678c58 32 114 32 172 0l14 282H336Z" fill="url(#cromoOsc)"/>
+<path d="M364 268c28-20 84-20 112 0" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>
+</g>
+
+<g>
+<path d="M600 980 610 560c0-118 48-186 142-207l38-8 32-80h104l32 80 38 8c94 21 142 89 142 207l12 420Z" fill="url(#cromo)"/>
+<path d="M720 372c-20-100-6-202 40-256 29-34 63-52 100-52s71 18 100 52c46 54 60 156 40 256Z" fill="#e5ebf1"/>
+<path d="M740 330c50 52 152 52 202 0l22 650H718Z" fill="#090a0e"/>
+<path d="M698 470c72 52 216 52 288 0l30 178c-112 68-236 68-348 0Z" fill="url(#cromoOsc)"/>
+<path d="M718 676c70 42 190 42 260 0l18 304H700Z" fill="#15181e"/>
+<path d="M734 980c58 28 122 28 180 0l14 20H720Z" fill="#ff243c" opacity=".8"/>
+<path d="M736 236c38-28 116-28 154 0" fill="none" stroke="#fff" stroke-width="5" opacity=".75"/>
+<path d="M820 380c0 200 0 400-6 600" stroke="#ff263f" stroke-width="4" opacity=".8"/>
+</g>
+
+<g opacity=".9">
+<path d="M1040 960 1048 620c0-96 38-150 110-166l34-7 26-64h80l26 64 34 7c72 16 110 70 110 166l10 340Z" fill="url(#cromoOsc)"/>
+<path d="M1136 442c-17-84-5-168 34-212 24-29 53-44 83-44s59 15 83 44c39 44 51 128 34 212Z" fill="url(#cromo)"/>
+<path d="M1154 412c40 44 120 44 160 0l20 548h-200Z" fill="#08090d"/>
+<path d="M1124 530c56 40 152 40 208 0l22 140c-84 52-168 52-252 0Z" fill="url(#cromo)" opacity=".9"/>
+<path d="M1142 700c62 34 122 34 184 0l14 260h-212Z" fill="url(#cromoOsc)"/>
+</g>
+
+<ellipse cx="800" cy="978" rx="700" ry="22" fill="#000" opacity=".85"/>
+<path d="M120 940h1360" stroke="url(#rojo)" stroke-width="5" opacity=".8"/>
+<rect width="1600" height="1000" filter="url(#grano)" opacity=".55"/>
+</svg>
