@@ -1,0 +1,13 @@
+.agent/
+node_modules/
+build/
+dist/
+.godot/
+.venv/
+__pycache__/
+.DS_Store
+*.apk
+*.aab
+*.keystore
+*.jks
+*.log

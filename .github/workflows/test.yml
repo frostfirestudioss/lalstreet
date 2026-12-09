@@ -1,0 +1,25 @@
+name: Verificar web
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  verificar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: Comprobar sintaxis
+        run: |
+          node --check js/lal-intl.js
+          node --check js/lal-qr.js
+          node --check js/lal-data.js
+          node --check js/lal-ui.js
+          node --check js/lal-pages.js
+          node --check js/app.js
+          node --check sw.js
+      - name: Pruebas
+        run: npm test

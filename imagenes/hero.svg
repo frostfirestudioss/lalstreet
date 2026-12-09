@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1500" width="1200" height="1500" role="img" aria-label="Composición de moda urbana LaL">
+<defs>
+  <linearGradient id="bg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#07070a"/><stop offset=".45" stop-color="#15151b"/><stop offset="1" stop-color="#030304"/></linearGradient>
+  <linearGradient id="chrome" x1="0" x2="1" y1="0" y2=".4"><stop offset="0" stop-color="#f5f7fa"/><stop offset=".16" stop-color="#7f8994"/><stop offset=".32" stop-color="#e9eef4"/><stop offset=".5" stop-color="#2f353d"/><stop offset=".68" stop-color="#cfd7df"/><stop offset=".84" stop-color="#5a626c"/><stop offset="1" stop-color="#ffffff"/></linearGradient>
+  <linearGradient id="darkchrome" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="#d6dde5"/><stop offset=".25" stop-color="#1a1d23"/><stop offset=".52" stop-color="#8e98a4"/><stop offset=".75" stop-color="#08090c"/><stop offset="1" stop-color="#b9c2cb"/></linearGradient>
+  <linearGradient id="redglow" x1="0" x2="1"><stop offset="0" stop-color="#ff172f" stop-opacity="0"/><stop offset=".5" stop-color="#ff2740" stop-opacity=".95"/><stop offset="1" stop-color="#ff172f" stop-opacity="0"/></linearGradient>
+  <radialGradient id="halo"><stop offset="0" stop-color="#ffffff" stop-opacity=".85"/><stop offset=".35" stop-color="#ff2139" stop-opacity=".38"/><stop offset="1" stop-color="#ff2139" stop-opacity="0"/></radialGradient>
+  <radialGradient id="floor"><stop offset="0" stop-color="#c9d2dc" stop-opacity=".35"/><stop offset=".6" stop-color="#ff2139" stop-opacity=".12"/><stop offset="1" stop-color="#000" stop-opacity="0"/></radialGradient>
+  <filter id="blur" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="26"/></filter>
+  <filter id="soft" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="8"/></filter>
+  <filter id="grain"><feTurbulence type="fractalNoise" baseFrequency=".85" numOctaves="2" stitchTiles="stitch"/><feColorMatrix type="saturate" values="0"/><feComponentTransfer><feFuncA type="linear" slope=".08"/></feComponentTransfer></filter>
+</defs>
+<rect width="1200" height="1500" fill="url(#bg)"/>
+<ellipse cx="600" cy="610" rx="540" ry="470" fill="url(#halo)" opacity=".55"/>
+<ellipse cx="600" cy="1370" rx="560" ry="150" fill="url(#floor)"/>
+<path d="M-60 980C160 850 260 1120 470 990S760 780 970 930s190 100 300 40v530H-60Z" fill="#08080b" opacity=".9"/>
+<path d="M-80 1030C170 905 270 1180 480 1040S770 830 980 980s190 105 300 45" fill="none" stroke="url(#redglow)" stroke-width="10" opacity=".8" filter="url(#soft)"/>
+<path d="M-80 1090C170 965 270 1240 480 1100S770 890 980 1040s190 105 300 45" fill="none" stroke="url(#chrome)" stroke-width="3" opacity=".5"/>
+
+<g opacity=".95">
+  <path d="M245 1480 250 920c0-80 32-125 92-140l28-5 22-55h70l20 55 28 5c60 15 92 60 92 140l8 560Z" fill="url(#darkchrome)"/>
+  <path d="M330 720c-14-70-4-140 28-178 20-25 44-38 70-38s50 13 70 38c32 38 42 108 28 178Z" fill="url(#chrome)"/>
+  <path d="M348 690c34 38 106 38 140 0l16 770H332Z" fill="#0a0b0e" opacity=".8"/>
+  <path d="M320 800c48 34 136 34 184 0l18 120c-70 42-150 42-220 0Z" fill="url(#chrome)" opacity=".9"/>
+  <path d="M338 940c54 30 104 30 158 0l12 120c-60 34-122 34-182 0Z" fill="#111318"/>
+  <path d="M350 1110c48 24 96 24 144 0l10 370H340Z" fill="url(#darkchrome)"/>
+  <path d="M360 500c25-18 78-18 104 0" fill="none" stroke="#fff" stroke-width="4" opacity=".6"/>
+</g>
+
+<g>
+  <path d="M500 1490 505 850c0-105 44-165 126-184l34-7 28-72h92l28 72 34 7c82 19 126 79 126 184l8 640Z" fill="url(#chrome)"/>
+  <path d="M610 640c-18-90-5-180 36-228 26-31 56-47 90-47s64 16 90 47c41 48 54 138 36 228Z" fill="#dbe2e9"/>
+  <path d="M628 602c44 46 136 46 180 0l20 888H608Z" fill="#0b0c10"/>
+  <path d="M590 730c64 46 192 46 256 0l26 158c-100 60-208 60-308 0Z" fill="url(#darkchrome)"/>
+  <path d="M606 900c62 36 172 36 234 0l16 150c-88 46-180 46-266 0Z" fill="#171a20"/>
+  <path d="M620 1070c54 28 126 28 180 0l14 420H606Z" fill="url(#chrome)"/>
+  <path d="M624 380c34-24 104-24 138 0" fill="none" stroke="#fff" stroke-width="5" opacity=".75"/>
+  <path d="M710 645c0 260 0 520-4 780" stroke="#ff263f" stroke-width="3" opacity=".7"/>
+</g>
+
+<g opacity=".92">
+  <path d="M890 1480 895 960c0-85 34-134 98-150l30-6 24-58h74l24 58 30 6c64 16 98 65 98 150l8 520Z" fill="url(#darkchrome)"/>
+  <path d="M970 745c-15-75-4-150 30-190 21-26 47-40 74-40s53 14 74 40c34 40 45 115 30 190Z" fill="url(#chrome)"/>
+  <path d="M988 714c36 40 108 40 144 0l18 766H970Z" fill="#090a0d"/>
+  <path d="M958 830c50 36 142 36 192 0l20 132c-76 46-156 46-232 0Z" fill="url(#chrome)" opacity=".85"/>
+  <path d="M976 980c56 32 110 32 166 0l12 500H964Z" fill="url(#darkchrome)"/>
+</g>
+
+<ellipse cx="600" cy="1475" rx="520" ry="24" fill="#000" opacity=".8"/>
+<path d="M120 1380h960" stroke="url(#redglow)" stroke-width="4" opacity=".7"/>
+<rect width="1200" height="1500" filter="url(#grain)" opacity=".5"/>
+</svg>
