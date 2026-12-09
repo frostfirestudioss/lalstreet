@@ -58,6 +58,27 @@
 
   function totalStock(producto) { return L.stockTotal(producto); }
 
+  function dropPendiente() {
+    return L.drops().find(function (d) { return new Date(d.fecha).getTime() > Date.now(); }) || null;
+  }
+
+  function dropBloqueado(dropId) {
+    if (!dropId) return false;
+    const drop = L.drops().find(function (d) { return d.id === dropId; });
+    return !!(drop && new Date(drop.fecha).getTime() > Date.now());
+  }
+
+  function productoBloqueado(producto) {
+    if (!producto) return false;
+    if (producto.dropId) return dropBloqueado(producto.dropId);
+    const pendiente = dropPendiente();
+    return !!pendiente;
+  }
+
+  function precioVisible(producto) {
+    return productoBloqueado(producto) ? t('DISPONIBLE AL TERMINAR DROP') : money(producto.precio);
+  }
+
   function etiquetas(producto) {
     const lista = [];
     if (producto.nuevo) lista.push('<span class="etiqueta rojo">NEW</span>');
@@ -122,25 +143,27 @@
 
   function productCard(producto) {
     if (!producto) return '';
+    const bloqueado = productoBloqueado(producto);
     const agotado = totalStock(producto) === 0;
     const favorito = L.esFavorito(producto.id);
     const fotos = (producto.fotos || []).filter(Boolean);
-    const principal = fotos[0] || '';
-    const secundaria = fotos[1] || '';
-    return '<article class="tarjeta-producto" data-producto="' + esc(producto.id) + '" tabindex="0" role="button" aria-label="Ver ' + esc(producto.nombre) + '">' +
+    const principal = bloqueado ? 'imagenes/hero.svg' : (fotos[0] || '');
+    const secundaria = bloqueado ? '' : (fotos[1] || '');
+    return '<article class="tarjeta-producto' + (bloqueado ? ' drop-bloqueada' : '') + '" data-producto="' + esc(producto.id) + '" tabindex="0" role="button" aria-label="Ver ' + esc(producto.nombre) + '">' +
       '<div class="tarjeta-media"' + (secundaria ? ' data-fotos="' + esc(fotos.join('|')) + '"' : '') + '>' +
-      '<img class="foto-principal" src="' + esc(principal) + '" alt="' + esc(producto.nombre) + '" loading="lazy" decoding="async" width="600" height="750">' +
+      '<img class="foto-principal" src="' + esc(principal) + '" alt="' + (bloqueado ? esc(t('Próximamente')) : esc(producto.nombre)) + '" loading="lazy" decoding="async" width="600" height="750">' +
       (secundaria ? '<img class="foto-hover" src="' + esc(secundaria) + '" alt="" aria-hidden="true" loading="lazy" decoding="async" width="600" height="750">' : '') +
-      '<div class="etiquetas">' + etiquetas(producto) + '</div>' +
+      '<div class="etiquetas">' + etiquetas(producto) + (bloqueado ? '<span class="etiqueta rojo">PRONTO</span>' : '') + '</div>' +
       '<button class="fav-btn' + (favorito ? ' activo' : '') + '" type="button" data-fav="' + esc(producto.id) + '" aria-label="' + (favorito ? 'Quitar de favoritos' : 'Añadir a favoritos') + '">' + coraz(favorito) + '</button>' +
+      (bloqueado ? '<div class="drop-velo"><span>' + esc(t('SE REVELA AL TERMINAR LA CUENTA ATRÁS')) + '</span></div>' : '') +
       '</div>' +
       '<div class="tarjeta-cuerpo">' +
       '<p class="tarjeta-categoria">' + esc(producto.categoria) + '</p>' +
       '<h3 class="tarjeta-nombre">' + esc(producto.nombre) + '</h3>' +
-      '<div class="precio-linea"><span class="precio">' + money(producto.precio) + '</span>' + (producto.precioAnterior ? '<span class="precio-ant">' + money(producto.precioAnterior) + '</span>' : '') + '</div>' +
-      '<div class="colores">' + coloresHtml(producto.colores) + '</div>' +
-      '<button class="agregar" type="button" data-add="' + esc(producto.id) + '"' + (agotado ? ' disabled' : '') + '>' + (agotado ? 'AGOTADO' : 'AÑADIR A CESTA') + '</button>' +
-      (agotado ? '<p class="stock-aviso">AVÍSAME CUANDO VUELVA</p>' : (totalStock(producto) <= 4 ? '<p class="stock-aviso">QUEDAN ' + totalStock(producto) + ' UNIDADES</p>' : '')) +
+      '<div class="precio-linea"><span class="precio">' + (bloqueado ? esc(t('PRÓXIMAMENTE')) : money(producto.precio)) + '</span>' + (!bloqueado && producto.precioAnterior ? '<span class="precio-ant">' + money(producto.precioAnterior) + '</span>' : '') + '</div>' +
+      '<div class="colores">' + (bloqueado ? '' : coloresHtml(producto.colores)) + '</div>' +
+      '<button class="agregar" type="button" data-add="' + esc(producto.id) + '"' + ((agotado || bloqueado) ? ' disabled' : '') + '>' + (bloqueado ? t('DISPONIBLE AL TERMINAR') : (agotado ? 'AGOTADO' : 'AÑADIR A CESTA')) + '</button>' +
+      (!bloqueado && agotado ? '<p class="stock-aviso">AVÍSAME CUANDO VUELVA</p>' : (!bloqueado && totalStock(producto) <= 4 ? '<p class="stock-aviso">QUEDAN ' + totalStock(producto) + ' UNIDADES</p>' : '')) +
       '</div></article>';
   }
 
@@ -178,8 +201,16 @@
 
   function renderPortada() {
     const drop = L.drops()[0];
-    if (!drop) return;
+    const sec = document.getElementById('homeDropSection');
     const destinoDrop = document.getElementById('portadaDrop');
+    const destinoDestacados = document.getElementById('portadaDestacados');
+    if (!drop) {
+      if (sec) sec.hidden = true;
+      if (destinoDrop) destinoDrop.innerHTML = '';
+      if (destinoDestacados) destinoDestacados.innerHTML = '';
+      return;
+    }
+    if (sec) sec.hidden = false;
     if (destinoDrop) {
       const bloqueado = new Date(drop.fecha).getTime() > Date.now();
       destinoDrop.innerHTML = '<div class="portada-drop-humo" aria-hidden="true"></div>' +
@@ -192,12 +223,12 @@
         '<button class="boton principal portada-drop-boton" type="button" data-drop-shop="' + esc(drop.id) + '" data-drop-gate="' + esc(drop.id) + '"' + (bloqueado ? ' disabled aria-disabled="true"' : '') + '>' + (bloqueado ? t('DISPONIBLE AL TERMINAR') : t('VER COLECCIÓN')) + '</button>';
     }
     const destacados = L.productos().filter(function (producto) { return producto.dropId === drop.id; }).slice(0, 2);
-    const destinoDestacados = document.getElementById('portadaDestacados');
     if (destinoDestacados) {
       destinoDestacados.innerHTML = destacados.map(function (producto) {
+        const bloqueado = productoBloqueado(producto);
         return '<button class="portada-mini" type="button" data-producto="' + esc(producto.id) + '">' +
-          '<img src="' + esc(producto.fotos[0]) + '" alt="" loading="lazy" decoding="async" width="54" height="68">' +
-          '<span><b>' + esc(producto.nombre) + '</b><span>' + money(producto.precio) + '</span></span></button>';
+          '<img src="' + esc(bloqueado ? 'imagenes/hero.svg' : producto.fotos[0]) + '" alt="" loading="lazy" decoding="async" width="54" height="68">' +
+          '<span><b>' + esc(producto.nombre) + '</b><span>' + (bloqueado ? esc(t('PRÓXIMAMENTE')) : money(producto.precio)) + '</span></span></button>';
       }).join('');
     }
   }
@@ -211,6 +242,7 @@
         return '<button class="chip-cat" type="button" data-cat="' + esc(categoria) + '" aria-label="' + esc(categoria) + '" title="' + esc(categoria) + '">' + iconoCategoria(categoria) + '</button>';
       }).join('');
     }
+
     function pintar(id, lista) {
       const contenedor = document.getElementById(id);
       if (contenedor) contenedor.innerHTML = lista.map(productCard).join('');
@@ -218,22 +250,8 @@
     pintar('homeNew', productos.filter(function (p) { return p.nuevo; }).slice(0, 4));
     pintar('homeBest', productos.filter(function (p) { return p.bestseller; }).sort(function (a, b) { return b.destacado - a.destacado; }).slice(0, 4));
     pintar('homeLast', productos.filter(function (p) { return totalStock(p) > 0 && totalStock(p) <= 4; }).slice(0, 4));
-    const looks = document.getElementById('homeLooks');
-    if (looks) {
-      looks.innerHTML = L.looks().map(function (look) {
-        const prendas = look.ids.map(L.producto).filter(Boolean);
-        const total = prendas.reduce(function (suma, p) { return suma + p.precio; }, 0);
-        return '<article class="look-card">' +
-          '<img class="fondo" src="' + esc(look.fondo) + '" alt="" loading="lazy">' +
-          '<p class="eyebrow">LOOKBOOK / LAL</p><h3>' + esc(look.nombre) + '</h3>' +
-          '<div class="miniaturas-look">' + prendas.map(function (p) { return '<img src="' + esc(p.fotos[0]) + '" alt="' + esc(p.nombre) + '" loading="lazy">'; }).join('') + '</div>' +
-          '<p>Completa el look · ' + money(total) + '</p>' +
-          '<button class="boton principal" type="button" data-look="' + esc(look.id) + '">COMPRAR LOOK</button>' +
-          '</article>';
-      }).join('');
-    }
-    const drops = document.getElementById('homeDrops');
-    if (drops) drops.innerHTML = L.drops().slice(0, 2).map(dropCard).join('');
+
+
     actualizarCuentas();
   }
 
@@ -325,16 +343,24 @@
     const relacionados = L.productos().filter(function (p) { return p.categoria === producto.categoria && p.id !== producto.id; }).slice(0, 4);
     destino.innerHTML = '<div class="detalle">' +
       '<div class="detalle-galeria">' +
-      '<div class="galeria-principal"><img id="imagenPrincipal" src="' + esc(producto.fotos[seleccion.foto]) + '" alt="' + esc(producto.nombre) + ' · ' + esc(fotoEtiqueta(producto, seleccion.foto)) + '" decoding="async" role="button" tabindex="0" data-zoom="' + esc(producto.fotos[seleccion.foto]) + '" data-zoom-producto="' + esc(producto.id) + '" data-zoom-foto="' + seleccion.foto + '"><span class="zoom-pista">' + esc(fotoEtiqueta(producto, seleccion.foto)) + ' · ' + t('TOCAR PARA AMPLIAR') + '</span></div>' +
-      '<div class="miniaturas">' + producto.fotos.map(function (foto, indice) {
-        return '<button class="thumb' + (indice === seleccion.foto ? ' activo' : '') + '" type="button" data-galeria="' + indice + '" aria-label="' + esc(fotoEtiqueta(producto, indice)) + '"><img src="' + esc(foto) + '" alt=""><span class="mini-etiqueta">' + esc(fotoEtiqueta(producto, indice)) + '</span></button>';
-      }).join('') + '</div></div>' +
+      (function () {
+        const bloqueado = productoBloqueado(producto);
+        if (bloqueado) {
+          return '<div class="galeria-principal drop-bloqueada-media"><img id="imagenPrincipal" src="imagenes/hero.svg" alt="' + esc(t('Próximamente')) + '" decoding="async"><span class="zoom-pista">' + esc(t('SE REVELA AL TERMINAR LA CUENTA ATRÁS')) + '</span></div>' +
+            '<p class="nota-demo">' + esc(t('Las fotos y el precio de este producto se mostrarán cuando termine la cuenta atrás del drop.')) + '</p>';
+        }
+        return '<div class="galeria-principal"><img id="imagenPrincipal" src="' + esc(producto.fotos[seleccion.foto]) + '" alt="' + esc(producto.nombre) + ' · ' + esc(fotoEtiqueta(producto, seleccion.foto)) + '" decoding="async" role="button" tabindex="0" data-zoom="' + esc(producto.fotos[seleccion.foto]) + '" data-zoom-producto="' + esc(producto.id) + '" data-zoom-foto="' + seleccion.foto + '"><span class="zoom-pista">' + esc(fotoEtiqueta(producto, seleccion.foto)) + ' · ' + t('TOCAR PARA AMPLIAR') + '</span></div>' +
+          '<div class="miniaturas">' + producto.fotos.map(function (foto, indice) {
+            return '<button class="thumb' + (indice === seleccion.foto ? ' activo' : '') + '" type="button" data-galeria="' + indice + '" aria-label="' + esc(fotoEtiqueta(producto, indice)) + '"><img src="' + esc(foto) + '" alt=""><span class="mini-etiqueta">' + esc(fotoEtiqueta(producto, indice)) + '</span></button>';
+          }).join('') + '</div>';
+      })() + '</div>' +
       '<div class="detalle-info">' +
       '<p class="eyebrow">' + esc(producto.categoria) + (producto.dropId ? ' / DROP' : '') + '</p>' +
       '<h1>' + esc(producto.nombre) + '</h1>' +
       '<small>' + estrellas(producto.rating) + ' · ' + opiniones.length + ' opiniones</small>' +
-      '<div class="detalle-precio"><span class="precio">' + money(producto.precio) + '</span>' + (producto.precioAnterior ? '<span class="precio-ant">' + money(producto.precioAnterior) + '</span>' : '') + '</div>' +
+      (function () { const bloqueado = productoBloqueado(producto); return '<div class="detalle-precio"><span class="precio">' + (bloqueado ? esc(t('PRÓXIMAMENTE')) : money(producto.precio)) + '</span>' + (!bloqueado && producto.precioAnterior ? '<span class="precio-ant">' + money(producto.precioAnterior) + '</span>' : '') + '</div>'; })() +
       '<p class="detalle-descripcion">' + esc(producto.descripcion) + '</p>' +
+      (productoBloqueado(producto) ? '<p class="nota-demo">' + esc(t('Este producto estará disponible cuando termine la cuenta atrás del drop.')) + '</p>' : '') +
       (bloqueadoVip ? '<p class="nota-demo">Prenda exclusiva VIP. Activa tu acceso VIP desde la sección de perfil o solicítalo al equipo LaL.</p>' : '') +
       '<div class="opcion-titulo"><span>TALLA</span><button class="enlace" type="button" data-guia-tallas>GUÍA DE TALLAS</button></div>' +
       '<div class="selector-tallas">' + producto.tallas.map(function (talla) {
@@ -348,7 +374,7 @@
       '<div class="opcion-titulo"><span>CANTIDAD</span><span>' + (Number(producto.stock[seleccion.talla] || 0) ? Number(producto.stock[seleccion.talla]) + ' disponibles' : 'Sin stock') + '</span></div>' +
       '<div class="selector-cantidad"><div class="cantidad-control"><button type="button" data-cantidad="-1" aria-label="Restar">−</button><span>' + seleccion.cantidad + '</span><button type="button" data-cantidad="1" aria-label="Sumar">+</button></div></div>' +
       '<div class="detalle-acciones">' +
-      '<button class="boton principal" type="button" data-add-detail="' + esc(producto.id) + '"' + (sinStock || bloqueadoVip ? ' disabled' : '') + '>AÑADIR A CESTA · ' + money(producto.precio * seleccion.cantidad) + '</button>' +
+      (function(){ const bloqueado = productoBloqueado(producto); return '<button class="boton principal" type="button" data-add-detail="' + esc(producto.id) + '"' + (sinStock || bloqueadoVip || bloqueado ? ' disabled' : '') + '>' + (bloqueado ? t('DISPONIBLE AL TERMINAR') : ('AÑADIR A CESTA · ' + money(producto.precio * seleccion.cantidad))) + '</button>'; })() +
       '<button class="boton secundario" type="button" data-fav="' + esc(producto.id) + '">' + (L.esFavorito(producto.id) ? t('QUITAR DE FAVORITOS') : t('GUARDAR EN FAVORITOS')) + '</button>' +
       '<button class="boton fantasma" type="button" data-qr-producto="' + esc(producto.id) + '">' + t('VER QR') + '</button>' +
       (sinStock ? '<form class="formulario-inline" data-restock-form="' + esc(producto.id) + '"><input type="email" name="email" placeholder="tu@email.com" required><button class="boton fantasma" type="submit">AVISARME</button></form>' : '') +
@@ -392,7 +418,7 @@
       '<div class="drop-cuerpo">' +
       '<span class="drop-estado">' + (vipAbierto ? 'ACCESO VIP ABIERTO' : (drop.vipEarly ? 'VIP 48 H ANTES' : 'DROP PÚBLICO')) + '</span>' +
       '<h3>' + esc(drop.nombre) + '</h3><p>' + esc(drop.descripcion) + '</p>' +
-      '<div class="drop-productos">' + productos.slice(0, 5).map(function (p) { return '<img src="' + esc(p.fotos[0]) + '" alt="' + esc(p.nombre) + '" loading="lazy">'; }).join('') + '</div>' +
+      '<div class="drop-productos">' + productos.slice(0, 5).map(function (p) { const b = productoBloqueado(p); return '<img src="' + esc(b ? 'imagenes/hero.svg' : p.fotos[0]) + '" alt="' + esc(b ? t('Próximamente') : p.nombre) + '" loading="lazy">'; }).join('') + '</div>' +
       '<p class="eyebrow">' + productos.length + ' PIEZAS · EDICIÓN LIMITADA</p>' +
       '<button class="boton principal" type="button" data-drop-shop="' + esc(drop.id) + '" data-drop-gate="' + esc(drop.id) + '"' + (bloqueado ? ' disabled aria-disabled="true"' : '') + '>' + (bloqueado ? 'DISPONIBLE AL TERMINAR' : 'VER COLECCIÓN') + '</button>' +
       '</div></article>';

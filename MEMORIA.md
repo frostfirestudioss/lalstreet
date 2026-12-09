@@ -226,3 +226,35 @@
 - `/.github/workflows/deploy.yml` copia `CNAME` al despliegue y genera `sitemap.xml`/`robots.txt` apuntando a `https://lalstreet.es`.
 - `robots.txt` actualizado con sitemap de `https://lalstreet.es`.
 - Falta fuera del código: configurar DNS del dominio a GitHub Pages y activar el dominio personalizado/HTTPS en el repo.
+
+## 2026-12-09 — Ocultar fotos/precio hasta fin de cuenta atrás del drop (v80)
+- Pedido: en la web no se debe ver ninguna foto de producto ni precio hasta que termine la cuenta atrás del drop.
+- `js/lal-ui.js`: cuando hay un drop pendiente (`dropPendiente()`), las tarjetas/listas/ficha/looks ocultan foto real y precio (placeholder + “PRÓXIMAMENTE”/“DISPONIBLE AL TERMINAR”), bloquean botón de añadir; al terminar la cuenta atrás se revela normal.
+- `js/app.js`: bloqueo también en lógica de añadir rápido/detalle/look para evitar compra antes del fin de la cuenta atrás.
+- `css/estilos.css`: velo/oscurecido para media bloqueada.
+- Cache/assets v80 (`sw.js`, `index.html`, `tests/smoke.js`). Verificación: `node --check` + `npm test` OK.
+
+## 2026-12-09 — Cuenta atrás (v81-v83)
+- v81-v82: se añadió por error una cuenta atrás extra bajo categorías; se retiró.
+- v83: queda solo la cuenta atrás de la portada (arriba del todo, `#portadaDrop` en hero). Eliminadas la sección extra bajo categorías y el bloque “LOS PRÓXIMOS DROP” de la home. Cache/assets v83. `npm test` OK.
+- Nota: si no hay drops creados en datos, la cuenta atrás no aparece (drops vacíos por defecto).
+
+## 2026-12-09 — Ajuste posición cuenta atrás hero (v84)
+- Bajada la cuenta atrás de portada (`.portada-modulo`) para que no tape la foto del hero (móvil/tablet/escritorio). Cache/assets v84. `npm test` OK.
+
+## 2026-12-09 — Bloque próximo drop movido bajo categorías (v85)
+- El recuadro del próximo drop/cuenta atrás (`#portadaDrop`) se movió fuera del hero y ahora va en una sección debajo de CATEGORÍAS; la portada queda sin tapar la foto. `js/lal-ui.js` oculta la sección si no hay drops. Cache/assets v85. `npm test` OK.
+
+## 2026-12-09 — Quitada sección lookbook editorial (v86)
+- Eliminada la sección "EDITORIAL / LOOKBOOK / LOOKS COMPLETOS" y su texto de la home (`index.html`), y quitado el render de `homeLooks` en `js/lal-ui.js`. Cache/assets v86. `npm test` OK.
+
+## 2026-12-09 — Verificación email Firebase Auth (v88)
+- `js/lal-firebase.js` (compat, sin mezclar modular): config real proyecto `la-l-cff2e` completa (incluida apiKey), init única, `actionCodeSettings` -> `https://lalstreet.es/`, `sendEmailVerification`, `applyActionCode`+`checkActionCode`, `reload`, reenvío, sync y signOut.
+- Flujo: registro crea usuario Firebase y envía verificación; login bloqueado si `emailVerified` es false; enlace `mode=verifyEmail&oobCode` vuelve a `https://lalstreet.es/`, aplica código y actualiza estado local (o deja verificado para login si no hay sesión en ese navegador); reenvío disponible; admin/staff local intactos.
+- `index.html` carga Firebase compat + `js/lal-firebase.js?v=88`; `sw.js` precache v88 (incluye `lal-firebase.js`).
+- Checks: `node --check js/lal-firebase.js js/lal-data.js js/app.js js/lal-pages.js js/lal-ui.js` y `npm test` OK.
+- Pendiente fuera del código (Firebase Console): activar proveedor Email/Password; autorizar dominio `lalstreet.es` (y dominios de prueba necesarios) en Authentication > Settings > Authorized domains; configurar plantilla/remitente SMTP para `noreply@lalstreet.es` en Authentication > Templates/SMTP. Sin eso el envío/remitente real puede fallar o usar remitente por defecto.
+
+
+
+

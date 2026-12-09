@@ -39,15 +39,17 @@
       const modo = U.estado.authMode || 'login';
       const pendiente = L.db().emailPendiente;
       if (modo === 'registro' && pendiente && pendiente.email) {
+        const firebaseActivo = !!(window.LALFirebase && window.LALFirebase.configurada());
         contenido = '<div class="profile-card"><h3>VERIFICA TU CORREO</h3>' +
           '<p>Hemos enviado un enlace de verificación a <b>' + esc(pendiente.email) + '</b>.</p>' +
-          '<p class="nota-demo">Abre el enlace de tu correo para activar la cuenta. Los 5 coins de bienvenida se activan cuando verifiques el correo.</p>' +
-          (pendiente.enlace ? '<p class="nota-demo">Enlace de verificación (demo/local):<br><a class="enlace" href="' + esc(pendiente.enlace) + '">' + esc(pendiente.enlace) + '</a></p>' : '') +
+          '<p class="nota-demo">Abre el enlace de tu correo para activar la cuenta. Cuando vuelvas a esta web, tu estado se actualizará.</p>' +
+          (!firebaseActivo && pendiente.enlace ? '<p class="nota-demo">Enlace de verificación (modo local):<br><a class="enlace" href="' + esc(pendiente.enlace) + '">' + esc(pendiente.enlace) + '</a></p>' : '') +
+          (!firebaseActivo ? '<p class="nota-demo">Firebase no está configurado en este proyecto: hasta añadir la configuración, el envío real no puede salir desde lalstreet.es.</p>' : '') +
           '<div class="detalle-acciones" style="margin-top:12px">' +
-          '<button class="boton secundario" type="button" data-email-resend ' + (Number(pendiente.reenvios || 0) >= Number(pendiente.maxReenvios || 3) ? 'disabled' : '') + '>REENVIAR CORREO</button>' +
+          '<button class="boton secundario" type="button" data-email-resend ' + (Number(pendiente.reenvios || 0) >= Number(pendiente.maxReenvios || 5) ? 'disabled' : '') + '>REENVIAR CORREO</button>' +
           '<button class="boton fantasma" type="button" data-email-cancel>CAMBIAR DATOS</button>' +
           '</div>' +
-          '<p class="nota-demo">Si ya abriste el enlace en este mismo navegador, la cuenta se activará al volver.</p></div>';
+          '<p class="nota-demo">Si ya verificaste, vuelve aquí y pulsa entrar o recarga la página.</p></div>';
       } else {
         contenido = '<div class="profile-card"><h3>' + (modo === 'login' ? 'INICIAR SESIÓN' : 'CREAR CUENTA') + '</h3>' +
           '<p>Guarda tus pedidos, favoritos y LaL Coins en este dispositivo.</p>' +

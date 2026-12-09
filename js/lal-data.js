@@ -567,14 +567,88 @@
     return indice === -1;
   }
 
-  function login(identificador, pass) {
-    const limpio = String(identificador || '').trim().toLowerCase();
-    const usuario = usuarios().find(function (u) { return String(u.usuario || u.email || '').toLowerCase() === limpio; });
-    if (!usuario || usuario.passHash !== hashPass(pass)) throw new Error('Correo o contraseña incorrectos.');
-    if (usuario.role === 'staff') throw new Error('Usa el acceso de Personal para iniciar sesión.');
-    db().session = { userId: usuario.id };
+  async function login(identificador, pass) {
+    const limpio = String(identificador || '').trim();
+    const email = normalizarEmail(limpio);
+    const clave = String(pass || '');
+    const usuarioLocal = usuarios().find(function (u) {
+      return String(u.usuario || u.email || '').toLowerCase() === limpio.toLowerCase();
+    });
+
+    if (firebaseDisponible() && /^\S+@\S+\.\S+$/.test(email) && !(usuarioLocal && usuarioLocal.role === 'admin')) {
+      try {
+        const fbUser = await window.LALFirebase.iniciarSesion(email, clave);
+        if (!fbUser.emailVerified) {
+          db().emailPendiente = {
+            id: uid('em'),
+            nombre: (fbUser.displayName || email.split('@')[0] || 'Cliente LaL'),
+            email: normalizarEmail(fbUser.email || email),
+            passHash: hashPass(clave),
+            token: tokenVerificacion(),
+            createdAt: new Date().toISOString(),
+            expiresAt: Date.now() + 24 * 60 * 60 * 1000,
+            reenvios: 0,
+            maxReenvios: 5,
+            ultimoEnvio: Date.now(),
+            metodo: 'firebase',
+            uidFirebase: fbUser.uid,
+            enviado: true
+          };
+          db().session = null;
+          guardar();
+          throw new Error('Debes verificar tu correo antes de entrar. Puedes reenviar el correo desde aquí.');
+        }
+        let usuario = usuarios().find(function (u) { return normalizarEmail(u.email) === normalizarEmail(fbUser.email || email); });
+        if (!usuario) {
+          usuario = {
+            id: uid('u'),
+            nombre: (fbUser.displayName || email.split('@')[0] || 'Cliente LaL'),
+            email: normalizarEmail(fbUser.email || email),
+            passHash: hashPass(clave),
+            emailVerificado: true,
+            emailVerificadoEn: new Date().toISOString(),
+            vip: false,
+            role: 'cliente',
+            coins: 0,
+            coinMovimientos: [],
+            bienvenidaCoinsEntregada: false,
+            direcciones: [],
+            uidFirebase: fbUser.uid
+          };
+          usuarios().push(usuario);
+          asegurarCoinsUsuario(usuario, { registroNuevo: true, persistir: false });
+        } else {
+          usuario.emailVerificado = true;
+          usuario.uidFirebase = fbUser.uid || usuario.uidFirebase || '';
+          if (!usuario.passHash) usuario.passHash = hashPass(clave);
+          asegurarCoinsUsuario(usuario, { persistir: false });
+        }
+        db().session = { userId: usuario.id };
+        guardar();
+        return usuario;
+      } catch (e) {
+        if (e && e.message && e.message.indexOf('Debes verificar tu correo') !== -1) throw e;
+        if (usuarioLocal && usuarioLocal.passHash === hashPass(clave)) {
+          if (usuarioLocal.role === 'staff') throw new Error('Usa el acceso de Personal para iniciar sesión.');
+          if (usuarioLocal.emailVerificado === false) throw new Error('Debes verificar tu correo antes de entrar.');
+          asegurarCoinsUsuario(usuarioLocal, { persistir: false });
+          db().session = { userId: usuarioLocal.id };
+          guardar();
+          return usuarioLocal;
+        }
+        const codigo = e && e.code ? String(e.code) : '';
+        if (codigo === 'auth/invalid-credential' || codigo === 'auth/wrong-password' || codigo === 'auth/user-not-found' || codigo === 'auth/invalid-email') throw new Error('Correo o contraseña incorrectos.');
+        throw new Error((e && e.message) || 'No se pudo iniciar sesión.');
+      }
+    }
+
+    if (!usuarioLocal || usuarioLocal.passHash !== hashPass(clave)) throw new Error('Correo o contraseña incorrectos.');
+    if (usuarioLocal.role === 'staff') throw new Error('Usa el acceso de Personal para iniciar sesión.');
+    if (usuarioLocal.emailVerificado === false) throw new Error('Debes verificar tu correo antes de entrar.');
+    asegurarCoinsUsuario(usuarioLocal, { persistir: false });
+    db().session = { userId: usuarioLocal.id };
     guardar();
-    return usuario;
+    return usuarioLocal;
   }
 
   function staffActual() {
@@ -726,28 +800,61 @@
     return { enviado: true };
   }
 
+  function firebaseDisponible() {
+    return !!(window.LALFirebase && window.LALFirebase.configurada());
+  }
+
   async function iniciarRegistroEmail(datos) {
     const cuenta = crearCuentaPendiente(datos);
     const ahora = Date.now();
-    const token = tokenVerificacion();
     const pendiente = {
       id: uid('em'),
       nombre: cuenta.nombre,
       email: cuenta.email,
       passHash: cuenta.passHash,
-      token: token,
+      token: tokenVerificacion(),
       createdAt: new Date(ahora).toISOString(),
       expiresAt: ahora + 24 * 60 * 60 * 1000,
       reenvios: 0,
-      maxReenvios: 3,
+      maxReenvios: 5,
       ultimoEnvio: ahora
     };
-    const enlace = construirEnlaceVerificacion(token);
+
+    if (firebaseDisponible()) {
+      try {
+        const user = await window.LALFirebase.registrar(cuenta.email, String(datos.pass || ''));
+        pendiente.uidFirebase = user ? user.uid : '';
+        pendiente.metodo = 'firebase';
+        pendiente.enviado = true;
+        pendiente.enlace = '';
+        pendiente.envioError = '';
+      } catch (e) {
+        if (window.LALFirebase && window.LALFirebase.actual()) {
+          try { await window.LALFirebase.cerrarSesion(); } catch (err) {}
+        }
+        const codigo = e && e.code ? String(e.code) : '';
+        if (codigo === 'auth/email-already-in-use') throw new Error('Ya existe una cuenta con ese correo.');
+        if (codigo === 'auth/invalid-email') throw new Error('El correo no es válido.');
+        if (codigo === 'auth/weak-password') throw new Error('La contraseña debe tener al menos 6 caracteres.');
+        if (codigo === 'auth/invalid-api-key') throw new Error('La configuración de Firebase no es válida. Revisa la apiKey.');
+        throw new Error((e && e.message) || 'No se pudo enviar el correo de verificación.');
+      }
+      db().emailPendiente = pendiente;
+      registrarAuditoria('email_verificacion', pendiente.email);
+      guardar();
+      return pendiente;
+    }
+
+    // Sin Firebase configurado: no se puede enviar un correo real desde el dominio.
+    throw new Error('Falta la apiKey de Firebase en js/lal-firebase.js para poder enviar el correo de verificación.');
+
+    const enlace = construirEnlaceVerificacion(pendiente.token);
     let envio = { enviado: false, motivo: 'sin_config' };
     try { envio = await enviarVerificacionEmailReal(pendiente, enlace); } catch (e) { envio = { enviado: false, motivo: 'error', error: e.message }; }
     pendiente.enlace = enlace;
     pendiente.enviado = Boolean(envio.enviado);
     pendiente.envioError = envio.error || '';
+    pendiente.metodo = 'local';
     db().emailPendiente = pendiente;
     notificarCorreo(pendiente.email, 'Verifica tu cuenta LaL', 'Hola ' + pendiente.nombre + '. Verifica tu cuenta abriendo este enlace: ' + enlace, 'verificacion.email');
     registrarAuditoria('email_verificacion', pendiente.email);
@@ -759,8 +866,26 @@
     const p = db().emailPendiente;
     if (!p) throw new Error('No hay ninguna verificación pendiente.');
     if (Date.now() > Number(p.expiresAt || 0)) throw new Error('El enlace ha caducado. Vuelve a registrarte.');
-    if (Number(p.reenvios || 0) >= Number(p.maxReenvios || 3)) throw new Error('Has alcanzado el límite de reenvíos.');
+    if (Number(p.reenvios || 0) >= Number(p.maxReenvios || 5)) throw new Error('Has alcanzado el límite de reenvíos.');
     if (emailOcupado(p.email)) { db().emailPendiente = null; guardar(); throw new Error('Ya existe una cuenta con ese correo.'); }
+
+    if (firebaseDisponible() && p.metodo === 'firebase') {
+      const actual = window.LALFirebase.actual();
+      if (!actual) throw new Error('Inicia sesión para reenviar el correo de verificación.');
+      await actual.reload();
+      if (actual.emailVerified) {
+        return finalizarVerificacionFirebase(actual);
+      }
+      await window.LALFirebase.reenviarVerificacion();
+      p.reenvios = Number(p.reenvios || 0) + 1;
+      p.ultimoEnvio = Date.now();
+      p.enviado = true;
+      p.envioError = '';
+      registrarAuditoria('email_verificacion_reenvio', p.email);
+      guardar();
+      return p;
+    }
+
     const enlace = construirEnlaceVerificacion(p.token);
     let envio = { enviado: false, motivo: 'sin_config' };
     try { envio = await enviarVerificacionEmailReal(p, enlace); } catch (e) { envio = { enviado: false, motivo: 'error', error: e.message }; }
@@ -775,18 +900,12 @@
     return p;
   }
 
-  async function verificarRegistroEmail(token) {
-    const limpio = String(token || '').trim();
-    if (!limpio) throw new Error('Falta el enlace de verificación.');
-    const p = db().emailPendiente;
-    if (!p || p.token !== limpio) throw new Error('El enlace de verificación no es válido o ya se usó.');
-    if (Date.now() > Number(p.expiresAt || 0)) { db().emailPendiente = null; guardar(); throw new Error('El enlace ha caducado. Vuelve a registrarte.'); }
-    if (emailOcupado(p.email)) { db().emailPendiente = null; guardar(); throw new Error('Ya existe una cuenta con ese correo.'); }
+  function crearUsuarioLocalDesdePendiente(p) {
     const usuario = {
       id: uid('u'),
-      nombre: p.nombre,
-      email: p.email,
-      passHash: p.passHash,
+      nombre: p.nombre || (p.email || '').split('@')[0] || 'Cliente LaL',
+      email: normalizarEmail(p.email),
+      passHash: p.passHash || '',
       emailVerificado: true,
       emailVerificadoEn: new Date().toISOString(),
       vip: false,
@@ -794,7 +913,8 @@
       coins: 0,
       coinMovimientos: [],
       bienvenidaCoinsEntregada: false,
-      direcciones: []
+      direcciones: [],
+      uidFirebase: p.uidFirebase || ''
     };
     usuarios().push(usuario);
     asegurarCoinsUsuario(usuario, { registroNuevo: true });
@@ -804,6 +924,98 @@
     registrarAuditoria('email_verificado', 'usuario:' + usuario.id);
     guardar();
     return usuario;
+  }
+
+  async function finalizarVerificacionFirebase(userFirebase) {
+    const p = db().emailPendiente;
+    const actual = userFirebase || (window.LALFirebase && window.LALFirebase.actual ? window.LALFirebase.actual() : null);
+    if (!actual) throw new Error('No se encontró la sesión de verificación. Inicia sesión.');
+    await actual.reload();
+    if (!actual.emailVerified) throw new Error('Tu correo todavía no está verificado. Abre el enlace que te hemos enviado.');
+    if (p && normalizarEmail(p.email) === normalizarEmail(actual.email)) {
+      if (emailOcupado(actual.email)) { db().emailPendiente = null; guardar(); throw new Error('Ya existe una cuenta con ese correo.'); }
+      return crearUsuarioLocalDesdePendiente(Object.assign({}, p, { uidFirebase: actual.uid, email: actual.email }));
+    }
+    const usuario = usuarios().find(function (u) { return normalizarEmail(u.email) === normalizarEmail(actual.email); });
+    if (usuario) {
+      usuario.emailVerificado = true;
+      usuario.emailVerificadoEn = usuario.emailVerificadoEn || new Date().toISOString();
+      usuario.uidFirebase = actual.uid || usuario.uidFirebase || '';
+      asegurarCoinsUsuario(usuario, { registroNuevo: true, persistir: false });
+      db().session = { userId: usuario.id };
+      db().emailPendiente = null;
+      guardar();
+      return usuario;
+    }
+    if (emailOcupado(actual.email)) { db().emailPendiente = null; guardar(); throw new Error('Ya existe una cuenta con ese correo.'); }
+    return crearUsuarioLocalDesdePendiente({
+      nombre: (actual.displayName || (actual.email || '').split('@')[0] || 'Cliente LaL'),
+      email: actual.email,
+      passHash: '',
+      uidFirebase: actual.uid
+    });
+  }
+
+  async function verificarRegistroEmail(tokenOob) {
+    const limpio = String(tokenOob || '').trim();
+    if (!limpio) throw new Error('Falta el enlace de verificación.');
+    const p = db().emailPendiente;
+
+    if (firebaseDisponible() && p && p.metodo === 'firebase') {
+      const actual = window.LALFirebase.actual();
+      if (actual) {
+        await actual.reload();
+        if (actual.emailVerified) return finalizarVerificacionFirebase(actual);
+      }
+      throw new Error('Tu correo todavía no está verificado. Abre el enlace que te hemos enviado y luego vuelve a entrar.');
+    }
+
+    if (!p || p.token !== limpio) throw new Error('El enlace de verificación no es válido o ya se usó.');
+    if (Date.now() > Number(p.expiresAt || 0)) { db().emailPendiente = null; guardar(); throw new Error('El enlace ha caducado. Vuelve a registrarte.'); }
+    if (emailOcupado(p.email)) { db().emailPendiente = null; guardar(); throw new Error('Ya existe una cuenta con ese correo.'); }
+    return crearUsuarioLocalDesdePendiente(p);
+  }
+
+  async function confirmarVerificacionFirebaseDesdeEnlace(oobCode) {
+    if (!firebaseDisponible()) throw new Error('La verificación por correo no está configurada.');
+    const resultado = await window.LALFirebase.aplicarCodigo(oobCode);
+    const actual = (resultado && resultado.user) ? resultado.user : (window.LALFirebase.actual ? window.LALFirebase.actual() : null);
+    if (actual) {
+      try { return await finalizarVerificacionFirebase(actual); } catch (e) {
+        // Si el código ya se aplicó pero no hay sesión local, el login quedará desbloqueado igualmente.
+        if (String(e && e.message || '').indexOf('No se encontró la sesión') === -1) throw e;
+      }
+    }
+    const email = resultado && resultado.info && resultado.info.data ? normalizarEmail(resultado.info.data.email) : '';
+    const p = db().emailPendiente;
+    if (email && p && normalizarEmail(p.email) === email) {
+      // Correo ya verificado en Firebase; si este navegador no tiene sesión Firebase, al iniciar sesión se completará.
+      p.emailVerificadoEnFirebase = true;
+      guardar();
+    }
+    return { verificadoSinSesion: true, email: email };
+  }
+
+  async function sincronizarVerificacionFirebase() {
+    if (!firebaseDisponible()) return null;
+    const actual = window.LALFirebase.actual();
+    if (!actual) return null;
+    await actual.reload();
+    if (!actual.emailVerified) return null;
+    const p = db().emailPendiente;
+    if (p && p.metodo === 'firebase' && normalizarEmail(p.email) === normalizarEmail(actual.email)) {
+      return finalizarVerificacionFirebase(actual);
+    }
+    const usuario = usuarios().find(function (u) { return normalizarEmail(u.email) === normalizarEmail(actual.email); });
+    if (usuario && !usuario.emailVerificado) {
+      usuario.emailVerificado = true;
+      usuario.emailVerificadoEn = new Date().toISOString();
+      usuario.uidFirebase = actual.uid || usuario.uidFirebase || '';
+      asegurarCoinsUsuario(usuario, { registroNuevo: true, persistir: false });
+      guardar();
+      return usuario;
+    }
+    return usuario || null;
   }
 
   function cancelarRegistroEmail() {
@@ -818,6 +1030,9 @@
   function logout() {
     db().session = null;
     guardar();
+    if (window.LALFirebase && window.LALFirebase.configurada()) {
+      window.LALFirebase.cerrarSesion().catch(function () {});
+    }
   }
 
   function exportarDatosUsuario() {

@@ -17,7 +17,7 @@
 <link rel="icon" type="image/png" sizes="64x64" href="imagenes/favicon.png">
 <link rel="apple-touch-icon" href="imagenes/apple-touch-icon.png">
 <link rel="manifest" href="manifest.webmanifest">
-  <link rel="stylesheet" href="css/estilos.css?v=79">
+  <link rel="stylesheet" href="css/estilos.css?v=87">
 </head>
 <body>
   <svg width="0" height="0" aria-hidden="true" focusable="false" style="position:absolute;width:0;height:0;overflow:hidden;pointer-events:none">
@@ -110,15 +110,18 @@
         </div>
         <div class="portada-sellos"><span>ENVÍO GRATIS · 50 €</span><span>DROPS 24/7</span><span>LAL COINS</span></div>
       </div>
-      <div class="portada-modulo">
-        <div class="portada-drop" id="portadaDrop"></div>
-        <div class="portada-destacados" id="portadaDestacados"></div>
-      </div>
     </div>
 
     <section class="seccion" aria-labelledby="titulo-categorias">
       <div class="cabecera-seccion"><div><p class="eyebrow">EXPLORA</p><h2 id="titulo-categorias">CATEGORÍAS</h2></div><button class="enlace" type="button" data-nav="tienda">VER TODO →</button></div>
       <div class="chips-categorias" id="homeCategories"></div>
+    </section>
+
+    <section class="seccion seccion-drop-home" id="homeDropSection" aria-label="Próximo drop">
+      <div class="portada-modulo">
+        <div class="portada-drop" id="portadaDrop"></div>
+        <div class="portada-destacados" id="portadaDestacados"></div>
+      </div>
     </section>
 
     <section class="manifiesto" aria-label="Manifiesto LaL">
@@ -155,14 +158,6 @@
       <div class="rejilla-productos" id="homeLast"></div>
     </section>
 
-    <section class="seccion seccion-editorial" aria-labelledby="titulo-lookbook">
-      <div class="cabecera-seccion"><div><p class="eyebrow">EDITORIAL / LOOKBOOK</p><h2 id="titulo-lookbook">LOOKS COMPLETOS</h2></div></div>
-      <div class="editorial-cabecera">
-        <p class="editorial-frase">La calle es el escenario.<br><span>La prenda es la actitud.</span></p>
-        <p class="editorial-copy">Combinaciones completas con la estética cromada y oscura de LA-L.</p>
-      </div>
-      <div class="rejilla-looks" id="homeLooks"></div>
-    </section>
 
     <section class="seccion comunidad" aria-labelledby="titulo-comunidad">
       <div class="cabecera-seccion"><div><p class="eyebrow">COMUNIDAD / IDENTIDAD</p><h2 id="titulo-comunidad">HECHO PARA DESTACAR</h2></div></div>
@@ -185,10 +180,6 @@
       </div>
     </section>
 
-    <section class="seccion" aria-labelledby="titulo-drops-home">
-      <div class="cabecera-seccion"><div><p class="eyebrow">PRÓXIMAMENTE</p><h2 id="titulo-drops-home">LOS PRÓXIMOS DROP</h2></div><button class="enlace" type="button" data-nav="drops">TODOS LOS DROPS →</button></div>
-      <div class="rejilla-drops" id="homeDrops"></div>
-    </section>
 
     <section class="newsletter" aria-labelledby="titulo-news" data-parallax-scope>
       <div><p class="eyebrow">LA LISTA PRIVADA</p><h2 id="titulo-news">ENTÉRATE PRIMERO.</h2><p>Drops, restocks y acceso VIP antes que nadie. Sin ruido.</p></div>
@@ -448,11 +439,14 @@
 <div id="modalRoot" hidden></div>
 <div id="toastRoot" aria-live="polite"></div>
 <noscript><p class="aviso-js">LaL necesita JavaScript para mostrar el catálogo y gestionar el carrito.</p></noscript>
-<script src="js/lal-intl.js?v=79" defer></script>
-  <script src="js/lal-qr.js?v=79" defer></script>
-  <script src="js/lal-data.js?v=79" defer></script>
-  <script src="js/lal-ui.js?v=79" defer></script>
-  <script src="js/lal-pages.js?v=79" defer></script>
-  <script src="js/app.js?v=79" defer></script>
+<script src="js/lal-intl.js?v=86" defer></script>
+  <script src="js/lal-qr.js?v=86" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js" defer></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js" defer></script>
+  <script src="js/lal-firebase.js?v=88" defer></script>
+  <script src="js/lal-data.js?v=87" defer></script>
+  <script src="js/lal-ui.js?v=87" defer></script>
+  <script src="js/lal-pages.js?v=87" defer></script>
+  <script src="js/app.js?v=87" defer></script>
 </body>
 </html>

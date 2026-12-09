@@ -119,6 +119,13 @@
   function añadirRapido(id) {
     const producto = L.producto(id);
     if (!producto) return;
+    if (producto.dropId) {
+      const drop = L.drops().find(function (d) { return d.id === producto.dropId; });
+      if (drop && new Date(drop.fecha).getTime() > Date.now()) { U.toast('Este producto se desbloquea cuando termine la cuenta atrás.'); abrirProducto(id); return; }
+    } else {
+      const pendiente = L.drops().find(function (d) { return new Date(d.fecha).getTime() > Date.now(); });
+      if (pendiente) { U.toast('La tienda se revelará cuando termine la cuenta atrás.'); return; }
+    }
     const usuario = L.usuarioActual();
     if (producto.vip && !(usuario && usuario.vip)) {
       U.toast('Esta prenda es exclusiva VIP.');
@@ -136,6 +143,8 @@
   }
 
   function comprarLook(id) {
+    const pendiente = L.drops().find(function (d) { return new Date(d.fecha).getTime() > Date.now(); });
+    if (pendiente) { U.toast('La tienda se revelará cuando termine la cuenta atrás.'); return; }
     const look = L.looks().find(function (l) { return l.id === id; });
     if (!look) return;
     const usuario = L.usuarioActual();
@@ -351,6 +360,14 @@
     if (control.dataset.addDetail) {
       const seleccion = U.estado.seleccion;
       if (!seleccion.talla) throw new Error('Elige una talla.');
+      const producto = L.producto(control.dataset.addDetail);
+      if (producto && producto.dropId) {
+        const drop = L.drops().find(function (d) { return d.id === producto.dropId; });
+        if (drop && new Date(drop.fecha).getTime() > Date.now()) { U.toast('Este producto se desbloquea cuando termine la cuenta atrás.'); return; }
+      } else {
+        const pendiente = L.drops().find(function (d) { return new Date(d.fecha).getTime() > Date.now(); });
+        if (pendiente) { U.toast('La tienda se revelará cuando termine la cuenta atrás.'); return; }
+      }
       L.agregarCarrito(control.dataset.addDetail, seleccion.talla, seleccion.color, seleccion.cantidad);
       U.renderCart();
       U.renderTop();
@@ -779,17 +796,17 @@
         });
         U.estado.authMode = 'registro';
         P.renderProfile();
-        U.toast('Te hemos enviado un correo de verificación.');
+        U.toast(window.LALFirebase && window.LALFirebase.configurada() ? 'Te hemos enviado un correo de verificación. Revisa tu bandeja y spam.' : 'Falta configurar Firebase para enviar el correo de verificación.');
         return;
       } else if (modo === 'admin') {
-        const administrador = L.login(datos.get('usuario'), datos.get('pass'));
+        await L.login(datos.get('usuario'), datos.get('pass'));
         U.estado.adminTab = 'jornada';
         U.estado.adminTiendaId = '';
         U.navegar('admin');
         U.toast('Acceso administrador concedido.');
         return;
       } else {
-        L.login(datos.get('email'), datos.get('pass'));
+        await L.login(datos.get('email'), datos.get('pass'));
         U.renderAll();
         U.toast('Bienvenido a LaL.');
         return;
@@ -1028,22 +1045,76 @@
 
 
   async function procesarVerificacionEmail() {
+    const url = new URL(window.location.href);
     const hash = String(window.location.hash || '');
-    const m = hash.match(/^#verificar=([^&]+)/);
-    if (!m) return;
-    const token = decodeURIComponent(m[1] || '');
-    try {
-      await L.verificarRegistroEmail(token);
-      history.replaceState(null, '', window.location.pathname + window.location.search + '#perfil');
-      U.estado.authMode = 'login';
-      U.estado.perfilTab = 'resumen';
-      U.renderAll();
-      U.toast('Correo verificado. Cuenta creada y 5 coins añadidos.');
-    } catch (e) {
-      history.replaceState(null, '', window.location.pathname + window.location.search + '#perfil');
-      U.estado.authMode = 'registro';
-      U.renderAll();
-      U.toast(e && e.message ? e.message : 'No se pudo verificar el correo.');
+    const mHash = hash.match(/^#verificar=([^&]+)/);
+    const modo = url.searchParams.get('mode');
+    const oobCode = url.searchParams.get('oobCode');
+
+    if (modo === 'verifyEmail' && oobCode) {
+      try {
+        let resultado = null;
+        if (window.LALFirebase && window.LALFirebase.configurada()) {
+          resultado = await L.confirmarVerificacionFirebaseDesdeEnlace(oobCode);
+        } else {
+          resultado = await L.verificarRegistroEmail(oobCode);
+        }
+        url.searchParams.delete('mode');
+        url.searchParams.delete('oobCode');
+        url.searchParams.delete('apiKey');
+        url.searchParams.delete('lang');
+        url.searchParams.delete('continueUrl');
+        const limpia = url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : '') + '#perfil';
+        history.replaceState(null, '', limpia);
+        U.estado.authMode = 'login';
+        U.estado.perfilTab = 'resumen';
+        U.renderAll();
+        if (resultado && resultado.verificadoSinSesion) {
+          U.toast('Correo verificado. Ahora inicia sesión con tu cuenta.');
+        } else {
+          U.toast('Correo verificado. Ya puedes entrar en tu cuenta.');
+        }
+        return;
+      } catch (e) {
+        url.searchParams.delete('mode');
+        url.searchParams.delete('oobCode');
+        url.searchParams.delete('apiKey');
+        url.searchParams.delete('lang');
+        const limpia = url.pathname + (url.searchParams.toString() ? '?' + url.searchParams.toString() : '') + '#perfil';
+        history.replaceState(null, '', limpia);
+        U.estado.authMode = 'registro';
+        U.renderAll();
+        U.toast(e && e.message ? e.message : 'No se pudo verificar el correo.');
+        return;
+      }
+    }
+
+    if (mHash) {
+      const token = decodeURIComponent(mHash[1] || '');
+      try {
+        await L.verificarRegistroEmail(token);
+        history.replaceState(null, '', window.location.pathname + window.location.search + '#perfil');
+        U.estado.authMode = 'login';
+        U.estado.perfilTab = 'resumen';
+        U.renderAll();
+        U.toast('Correo verificado. Ya puedes entrar en tu cuenta.');
+      } catch (e) {
+        history.replaceState(null, '', window.location.pathname + window.location.search + '#perfil');
+        U.estado.authMode = 'registro';
+        U.renderAll();
+        U.toast(e && e.message ? e.message : 'No se pudo verificar el correo.');
+      }
+      return;
+    }
+
+    if (window.LALFirebase && window.LALFirebase.configurada()) {
+      try {
+        await window.LALFirebase.esperarAuth();
+        const usuario = await L.sincronizarVerificacionFirebase();
+        if (usuario && window.location.hash.indexOf('#perfil') === 0) {
+          U.renderAll();
+        }
+      } catch (e) {}
     }
   }
 
